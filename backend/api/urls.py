@@ -1,11 +1,12 @@
 from django.urls import path
 
-from .views import LoginView, LogoutView, MeView, RegisterView
+from . import views
 
 
 urlpatterns = [
-    path("register/", RegisterView.as_view(), name="register"),
-    path("login/", LoginView.as_view(), name="login"),
-    path("logout/", LogoutView.as_view(), name="logout"),
-    path("me/", MeView.as_view(), name="me"),
+    path("register/", views.RegisterView.as_view(), name="register"),
+    path("login/", views.LoginView.as_view(), name="login"),
+    path("logout/", views.LogoutView.as_view(), name="logout"),
+    path("me/", views.MeView.as_view(), name="me"),
+    path("products/", views.ProductListCreateAPIView.as_view(), name="products"),
 ]

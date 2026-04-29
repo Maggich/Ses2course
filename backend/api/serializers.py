@@ -1,6 +1,6 @@
 from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
-
+from .models import Product
 
 User = get_user_model()
 
@@ -35,3 +35,14 @@ class LoginSerializer(serializers.Serializer):
             raise serializers.ValidationError("Неверный логин или пароль.")
         attrs["user"] = user
         return attrs
+
+
+class ProductSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = "__all__"
+
+class ProductDetailSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = "__all__"
