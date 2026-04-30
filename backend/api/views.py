@@ -4,9 +4,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import LoginSerializer, RegisterSerializer, UserSerializer, ProductSerializer
+from .serializers import LoginSerializer, RegisterSerializer, UserSerializer
 from rest_framework.generics import ListCreateAPIView
-from .models import Product
 from django.shortcuts import get_object_or_404
 
 def auth_response(user, status_code=status.HTTP_200_OK):
@@ -50,22 +49,32 @@ class MeView(APIView):
         return Response(UserSerializer(request.user).data)
     
 
-class ProductListCreateAPIView(ListCreateAPIView):
-    queryset = Product.objects.all()
-    serializer_class = ProductSerializer
+from .models import Transaction
+from .serializers import TransactionSerializer
 
-class ProductDetailAPIView(APIView):
-    permission_classes = [IsAuthenticated]
 
-    def get(self, request, pk):
-        # Получаем объект по первичному ключу (pk) или возвращаем 404
-        product = get_object_or_404(Product, pk=pk)
-        serializer = ProductSerializer(product)
-        return Response(serializer.data)
+class TransactionListCreateAPIView(ListCreateAPIView):
+    queryset = Transaction.objects.all().order_by("-created_at")
+    serializer_class = TransactionSerializer
 
-    def post(self, request):
-        serializer = ProductSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class SummaryAPIView(APIView):
+    def get(self, request):
+        transactions = Transaction.objects.all()
+
+        total_income = 0
+        total_expense = 0
+
+        for transaction in transactions:
+            if transaction.type == "income":
+                total_income += transaction.amount
+            elif transaction.type == "expense":
+                total_expense += transaction.amount
+
+        balance = total_income - total_expense
+
+        return Response({
+            "total_income": total_income,
+            "total_expense": total_expense,
+            "balance": balance,
+        })

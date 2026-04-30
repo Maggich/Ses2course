@@ -1,8 +1,13 @@
 from django.contrib.auth import authenticate, get_user_model
 from rest_framework import serializers
-from .models import Product
+from .models import Transaction
 
 User = get_user_model()
+
+class TransactionSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Transaction
+        fields = "__all__"
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -37,12 +42,3 @@ class LoginSerializer(serializers.Serializer):
         return attrs
 
 
-class ProductSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product
-        fields = "__all__"
-
-class ProductDetailSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product
-        fields = "__all__"
